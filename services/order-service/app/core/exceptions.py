@@ -15,3 +15,6 @@ class ConflictError(DomainError):
 
 class InvalidTransitionError(DomainError):
     status_code = 422
+
+class UnauthorizedError(DomainError):
+    status_code = 401
