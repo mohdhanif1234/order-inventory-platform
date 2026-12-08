@@ -1,10 +1,10 @@
 import uuid
 from collections.abc import Sequence
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.order import Order
+from app.models.order import Order, OrderStatus
 
 
 class OrderRepository:
@@ -16,9 +16,19 @@ class OrderRepository:
         await self.session.flush()
         return order
 
-    async def get(self, order_id: uuid.UUID) -> Order | None:
-        return await self.session.get(Order, order_id)
+    async def get_for_customer(self, order_id: uuid.UUID, customer_id: uuid.UUID) -> Order | None:
+        return await self.session.scalar(
+            select(Order).where(Order.id == order_id, Order.customer_id == customer_id)
+        )
 
-    async def list(self, limit: int, offset: int) -> Sequence[Order]:
-        stmt = select(Order).order_by(Order.created_at.desc()).limit(limit).offset(offset)
-        return (await self.session.scalars(stmt)).all()
+    async def list_for_customer(
+        self, customer_id: uuid.UUID, status: OrderStatus | None, limit: int, offset: int
+    ) -> tuple[Sequence[Order], int]:
+        conds = [Order.customer_id == customer_id]
+        if status:
+            conds.append(Order.status == status)
+        total = await self.session.scalar(select(func.count()).select_from(Order).where(*conds))
+        rows = await self.session.scalars(
+            select(Order).where(*conds).order_by(Order.created_at.desc()).limit(limit).offset(offset)
+        )
+        return rows.all(), total or 0
