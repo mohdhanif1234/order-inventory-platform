@@ -12,6 +12,7 @@ dependencies = [
   "pydantic-settings>=2.3",
   "psycopg[binary]>=3.3.9",
   "pyjwt>=2.15.1",
+  "aiokafka>=0.15.0",
 ]
 
 [dependency-groups]

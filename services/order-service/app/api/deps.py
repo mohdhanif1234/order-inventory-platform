@@ -8,6 +8,7 @@ from app.core.exceptions import UnauthorizedError
 from app.core.security import decode_access_token
 from app.db.session import get_session
 from app.services.order_service import OrderService
+from app.events.publisher import EventPublisher
 
 
 async def get_current_user_id(
@@ -26,8 +27,15 @@ async def get_current_user_id(
         raise UnauthorizedError("Invalid token subject.") from exc
 
 
-def get_order_service(session: Annotated[AsyncSession, Depends(get_session)]) -> OrderService:
-    return OrderService(session)
+def get_publisher(request: Request) -> EventPublisher:
+    return request.app.state.publisher  # type: ignore[no-any-return]
+
+
+def get_order_service(
+    session: Annotated[AsyncSession, Depends(get_session)],
+    publisher: Annotated[EventPublisher, Depends(get_publisher)],
+) -> OrderService:
+    return OrderService(session, publisher)
 
 
 UserId = Annotated[uuid.UUID, Depends(get_current_user_id)]

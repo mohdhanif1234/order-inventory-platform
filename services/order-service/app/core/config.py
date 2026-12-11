@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(..., min_length=32, validation_alias="ORDER_JWT_SECRET")
     jwt_algorithm: str = "HS256"
 
+    kafka_bootstrap_servers: str
+    kafka_client_id: str = "order-service"
+
 
 @lru_cache
 def get_settings() -> Settings:
