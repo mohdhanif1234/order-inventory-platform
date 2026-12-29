@@ -31,7 +31,18 @@ async def list_orders(
 async def get_order(order_id: uuid.UUID, user_id: UserId, svc: Svc):
     return await svc.get(user_id, order_id)
 
-
 @router.post("/{order_id}/cancel", response_model=OrderRead)
 async def cancel_order(order_id: uuid.UUID, user_id: UserId, svc: Svc):
     return await svc.cancel(user_id, order_id)
+
+@router.post("/{order_id}/confirm", response_model=OrderRead)
+async def confirm(order_id: uuid.UUID, user_id: UserId, svc: Svc):
+    return await svc.advance(user_id, order_id, OrderStatus.CONFIRMED)
+
+@router.post("/{order_id}/ship", response_model=OrderRead)
+async def ship(order_id: uuid.UUID, user_id: UserId, svc: Svc):
+    return await svc.advance(user_id, order_id, OrderStatus.SHIPPED)
+
+@router.post("/{order_id}/deliver", response_model=OrderRead)
+async def deliver(order_id: uuid.UUID, user_id: UserId, svc: Svc):
+    return await svc.advance(user_id, order_id, OrderStatus.DELIVERED)
