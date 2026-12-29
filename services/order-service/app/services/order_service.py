@@ -177,3 +177,8 @@ class OrderService:
             raise ConflictError("order was modified concurrently; please retry") from exc
         await self._emit(STATUS_EVENTS[new], order)
         return order
+
+    async def advance(self, customer_id: uuid.UUID, order_id: uuid.UUID, new: OrderStatus) -> Order:
+        """Dev-only entry point to drive the state machine by hand."""
+        order = await self.get(customer_id, order_id)
+        return await self._transition(order, new)
